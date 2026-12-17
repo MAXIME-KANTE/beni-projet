@@ -1,67 +1,32 @@
-
 from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from backend import routes
 
-# Chemins du projet
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 
-# Initialisation de FastAPI
-app = FastAPI(
-    title="ECO VISION API",
-    description="API intelligente de détection et classification des déchets",
-    version="1.0.0"
-)
+app = FastAPI(title="ECO VISION API", description="API intelligente de detection et classification des dechets", version="1.0.0")
 
-# Fichiers CSS, JavaScript et images
-app.mount(
-    "/css",
-    StaticFiles(directory=FRONTEND_DIR / "css"),
-    name="css"
-)
+app.mount("/css", StaticFiles(directory=FRONTEND_DIR / "css"), name="css")
+app.mount("/js", StaticFiles(directory=FRONTEND_DIR / "js"), name="js")
+app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="assets")
 
-app.mount(
-    "/js",
-    StaticFiles(directory=FRONTEND_DIR / "js"),
-    name="js"
-)
+app.include_router(routes.router)
 
-app.mount(
-    "/assets",
-    StaticFiles(directory=FRONTEND_DIR / "assets"),
-    name="assets"
-)
-
-
-# Page d'accueil
 @app.get("/")
 def home():
     return FileResponse(FRONTEND_DIR / "index.html")
 
+@app.get("/detection")
+def detection():
+    return FileResponse(FRONTEND_DIR / "detection.html")
 
-# Vérification du serveur
-@app.get("/api/health")
-def health():
-    return {
-        "application": "ECO VISION",
-        "status": "online",
-        "message": "Backend opérationnel"
-    }
+@app.get("/historique")
+def historique():
+    return FileResponse(FRONTEND_DIR / "historique.html")
 
-
-# Catégories de déchets
-@app.get("/api/classes")
-def get_classes():
-    return {
-        "classes": [
-            "cardboard",
-            "glass",
-            "metal",
-            "paper",
-            "plastic",
-            "trash"
-        ]
-    }
+@app.get("/statistiques")
+def statistiques():
+    return FileResponse(FRONTEND_DIR / "statistiques.html")

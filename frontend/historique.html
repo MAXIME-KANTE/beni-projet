@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO VISION | Historique</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .nav { display:flex; gap:15px; margin-bottom:30px; }
+        .nav a { color:#94a3b8; text-decoration:none; }
+        .nav a:hover { color:#10b981; }
+        .item { background:#172235; padding:15px; border-radius:10px; margin:10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav"><a href="/">Accueil</a><a href="/detection">Detection</a><a href="/historique">Historique</a><a href="/statistiques">Statistiques</a></nav>
+        <div class="logo">ECO <span>VISION</span></div>
+        <h1>Historique des analyses</h1>
+        <div id="list">Chargement...</div>
+    </div>
+    <script>
+        async function load() {
+            const c = document.getElementById('list');
+            try {
+                const res = await fetch('/api/analyses');
+                const data = await res.json();
+                if (!data.analyses.length) { c.textContent = 'Aucune analyse.'; return; }
+                c.innerHTML = '';
+                data.analyses.forEach(a => {
+                    const d = document.createElement('div');
+                    d.className = 'item';
+                    d.textContent = '#' + a.id + ' - ' + a.filename + ' (' + a.created_at + ')';
+                    c.appendChild(d);
+                });
+            } catch (e) { c.textContent = 'Serveur indisponible.'; }
+        }
+        load();
+    </script>
+</body>
+</html>

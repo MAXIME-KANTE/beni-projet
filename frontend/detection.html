@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO VISION | Detection</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .nav { display:flex; gap:15px; margin-bottom:30px; }
+        .nav a { color:#94a3b8; text-decoration:none; }
+        .nav a:hover { color:#10b981; }
+        .card { background:#172235; padding:20px; border-radius:12px; margin:20px 0; }
+        button { background:#10b981; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; }
+        input[type=file] { color:#94a3b8; }
+        .result { margin-top:20px; }
+        .error { color:#ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav"><a href="/">Accueil</a><a href="/detection">Detection</a><a href="/historique">Historique</a><a href="/statistiques">Statistiques</a></nav>
+        <div class="logo">ECO <span>VISION</span></div>
+        <h1>Detection de dechets</h1>
+        <p>Importez une image (JPEG, PNG, WEBP, 10 Mo max).</p>
+        <div class="card">
+            <input type="file" id="file" accept="image/*">
+            <br><br>
+            <label>Seuil de confiance : <span id="confVal">0.25</span></label>
+            <input type="range" id="conf" min="0.05" max="0.95" step="0.05" value="0.25">
+            <br><br>
+            <button onclick="send()">Analyser</button>
+        </div>
+        <div id="result" class="result"></div>
+    </div>
+    <script>
+        const conf = document.getElementById('conf');
+        const confVal = document.getElementById('confVal');
+        conf.oninput = () => confVal.textContent = conf.value;
+        async function send() {
+            const f = document.getElementById('file').files[0];
+            if (!f) { document.getElementById('result').innerHTML = '<p class="error">Choisissez une image.</p>'; return; }
+            const fd = new FormData(); fd.append('file', f);
+            const r = document.getElementById('result');
+            r.textContent = 'Analyse en cours...';
+            try {
+                const res = await fetch('/api/analyses/detect?confidence=' + conf.value, { method:'POST', body: fd });
+                const data = await res.json();
+                if (!res.ok) { r.innerHTML = '<p class="error">' + (data.detail || 'Erreur') + '</p>'; return; }
+                r.innerHTML = '<p>Analyse #' + data.id + ' enregistree (' + data.filename + ').</p>';
+            } catch (e) { r.innerHTML = '<p class="error">Serveur indisponible.</p>'; }
+        }
+    </script>
+</body>
+</html>
